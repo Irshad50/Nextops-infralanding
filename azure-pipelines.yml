@@ -1,0 +1,138 @@
+pool:
+  name: 'axion-agents' # Replace with your self-hosted agent pool name (e.g. vistara-agents / axion-agents)
+
+trigger:
+  - main
+  - feature/*
+
+parameters:
+  - name: environment
+    displayName: 'Target Environment'
+    type: string
+    default: 'prod'
+    values:
+      - dev
+      - sandbox
+      - prod
+
+variables:
+  serviceConnection: 'axion-azure-sc' # Replace with your Azure Resource Manager Service Connection name
+  backendResourceGroup: 'testrg'
+  backendStorageAccount: 'spiderman12'
+  backendContainer: 'terrastate-log'
+  backendKey: '${{ parameters.environment }}_tfstatefile'
+  workingDir: '$(System.DefaultWorkingDirectory)/environment/${{ parameters.environment }}'
+
+stages:
+  - stage: TerraformInitAndValidate
+    displayName: Init and Validate (${{ parameters.environment }})
+    jobs:
+      - job: InitAndValidate
+        displayName: Init and Validate
+        steps:
+          - task: TerraformInstaller@1
+            displayName: Install Terraform
+            inputs:
+              terraformVersion: '1.14.8'
+
+          - task: TerraformTask@5
+            displayName: Terraform Init
+            inputs:
+              provider: 'azurerm'
+              command: 'init'
+              workingDirectory: '$(workingDir)'
+              backendServiceArm: '$(serviceConnection)'
+              backendAzureRmResourceGroupName: '$(backendResourceGroup)'
+              backendAzureRmStorageAccountName: '$(backendStorageAccount)'
+              backendAzureRmContainerName: '$(backendContainer)'
+              backendAzureRmKey: '$(backendKey)'
+
+          - task: TerraformTask@5
+            displayName: Terraform Validate
+            inputs:
+              provider: 'azurerm'
+              command: 'validate'
+              workingDirectory: '$(workingDir)'
+
+  - stage: TerraformPlan
+    displayName: Plan (${{ parameters.environment }})
+    condition: succeeded()
+    dependsOn: TerraformInitAndValidate
+    jobs:
+      - job: TerraformPlan
+        displayName: Plan
+        steps:
+          - task: TerraformInstaller@1
+            displayName: Install Terraform
+            inputs:
+              terraformVersion: '1.14.8'
+
+          - task: TerraformTask@5
+            displayName: Terraform Init
+            inputs:
+              provider: 'azurerm'
+              command: 'init'
+              workingDirectory: '$(workingDir)'
+              backendServiceArm: '$(serviceConnection)'
+              backendAzureRmResourceGroupName: '$(backendResourceGroup)'
+              backendAzureRmStorageAccountName: '$(backendStorageAccount)'
+              backendAzureRmContainerName: '$(backendContainer)'
+              backendAzureRmKey: '$(backendKey)'
+
+          - task: TerraformTask@5
+            displayName: Terraform Plan
+            inputs:
+              provider: 'azurerm'
+              command: 'plan'
+              workingDirectory: '$(workingDir)'
+              environmentServiceNameAzureRM: '$(serviceConnection)'
+
+  # MANUAL APPROVAL
+  - stage: ManualApproval
+    displayName: Manual Approval Before Apply
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    dependsOn: TerraformPlan
+    jobs:
+      - job: Approval
+        displayName: Waiting for Approval
+        pool: server
+        steps:
+          - task: ManualValidation@1
+            displayName: Approve Terraform Apply
+            inputs:
+              notifyUsers: ''
+              instructions: 'Terraform Plan complete hai (${{ parameters.environment }}). Apply karne ke liye approval dein.'
+              onTimeout: 'reject'
+
+  - stage: TerraformApply
+    displayName: Apply (${{ parameters.environment }})
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    dependsOn: ManualApproval
+    jobs:
+      - job: TerraformApply
+        displayName: Apply
+        steps:
+          - task: TerraformInstaller@1
+            displayName: Install Terraform
+            inputs:
+              terraformVersion: '1.14.8'
+
+          - task: TerraformTask@5
+            displayName: Terraform Init
+            inputs:
+              provider: 'azurerm'
+              command: 'init'
+              workingDirectory: '$(workingDir)'
+              backendServiceArm: '$(serviceConnection)'
+              backendAzureRmResourceGroupName: '$(backendResourceGroup)'
+              backendAzureRmStorageAccountName: '$(backendStorageAccount)'
+              backendAzureRmContainerName: '$(backendContainer)'
+              backendAzureRmKey: '$(backendKey)'
+
+          - task: TerraformTask@5
+            displayName: Terraform Apply
+            inputs:
+              provider: 'azurerm'
+              command: 'apply'
+              workingDirectory: '$(workingDir)'
+              environmentServiceNameAzureRM: '$(serviceConnection)'
