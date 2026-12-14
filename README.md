@@ -1,6 +1,6 @@
-# Axion — Azure Private 3-Tier Application Infrastructure (Terraform + Azure DevOps)
+# NextOps — Azure Private 3-Tier Application Infrastructure (Terraform + Azure DevOps)
 
-Enterprise-grade **Infrastructure as Code (IaC)** and **CI/CD** repository for the **Axion** 3-Tier Private Application on Microsoft Azure, built using **Terraform Parent & Child Modules** and **Azure DevOps Pipelines**.
+Enterprise-grade **Infrastructure as Code (IaC)** and **CI/CD** repository for the **NextOps** 3-Tier Private Application on Microsoft Azure, built using **Terraform Parent & Child Modules** and **Azure DevOps Pipelines**.
 
 ---
 
@@ -35,7 +35,7 @@ flowchart LR
     Bastion -->|"SSH :22"| DB["Database VM (10.20.3.4 - PostgreSQL)"]
     Bastion -->|"SSH :22"| AgentVM
 
-    subgraph VNet["Axion VNet - 10.20.0.0/16"]
+    subgraph VNet["NextOps VNet - 10.20.0.0/16"]
         Bastion
         AgentVM
         FE -->|"HTTP API Proxy :3000"| BE
@@ -52,7 +52,7 @@ flowchart LR
 
 ### How It Works
 1. Infrastructure is maintained as modular Terraform code across isolated environments (`dev`, `sandbox`, `prod`).
-2. Azure DevOps runs `Init & Validate`, `Plan`, `Manual Approval`, and `Apply` using a private self-hosted agent (`axion-agents`).
+2. Azure DevOps runs `Init & Validate`, `Plan`, `Manual Approval`, and `Apply` using a private self-hosted agent (`nextops-agents`).
 3. **No resource in the workload VNet has a Public IP**. Administrators connect via Private VPN / ExpressRoute through Private-Only Azure Bastion.
 4. Frontend (`Nginx`) serves the React app and proxies `/api` requests privately to Backend (`Node.js` on port `3000`).
 5. Backend (`Node.js`) authenticates to Azure Key Vault using its **System-Assigned Managed Identity** and connects privately to PostgreSQL on port `5432`.
@@ -65,7 +65,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    VNet["Axion VNet - 10.20.0.0/16"]
+    VNet["NextOps VNet - 10.20.0.0/16"]
 
     VNet --> S0["AzureBastionSubnet - 10.20.0.0/26"]
     VNet --> S1["snet-frontend - 10.20.1.0/24"]
@@ -73,7 +73,7 @@ flowchart TD
     VNet --> S3["snet-database - 10.20.3.0/24"]
     VNet --> S4["snet-agent - 10.20.4.0/24 (Service Endpoint: Microsoft.KeyVault)"]
 
-    S0 --> B["bas-axion-env-ci-01 (Premium Private-Only)"]
+    S0 --> B["bas-nextops-env-ci-01 (Premium Private-Only)"]
     S1 --> V1["frontend-vm (10.20.1.4)"]
     S2 --> V2["backend-vm (10.20.2.4)"]
     S3 --> V3["database-vm (10.20.3.4)"]
@@ -83,10 +83,10 @@ flowchart TD
 | Tier | Subnet Name | CIDR | Private IP | OS / Software |
 |---|---|---|---|---|
 | **Management** | `AzureBastionSubnet` | `10.20.0.0/26` | Managed by Azure | Azure Bastion Premium (Private-Only, Tunneling Enabled) |
-| **Frontend** | `snet-frontend-axion-<env>-ci-01` | `10.20.1.0/24` | `10.20.1.4` | Ubuntu 22.04 LTS — Nginx + React (`:80/:443`) |
-| **Backend** | `snet-backend-axion-<env>-ci-01` | `10.20.2.0/24` | `10.20.2.4` | Ubuntu 22.04 LTS — Node.js + PM2 (`:3000`) |
-| **Database** | `snet-database-axion-<env>-ci-01` | `10.20.3.0/24` | `10.20.3.4` | Ubuntu 22.04 LTS — PostgreSQL (`:5432`) |
-| **DevOps Agent** | `snet-agent-axion-<env>-ci-01` | `10.20.4.0/24` | `10.20.4.4` | Ubuntu 22.04 LTS — Self-Hosted Azure DevOps Agent |
+| **Frontend** | `snet-frontend-nextops-<env>-ci-01` | `10.20.1.0/24` | `10.20.1.4` | Ubuntu 22.04 LTS — Nginx + React (`:80/:443`) |
+| **Backend** | `snet-backend-nextops-<env>-ci-01` | `10.20.2.0/24` | `10.20.2.4` | Ubuntu 22.04 LTS — Node.js + PM2 (`:3000`) |
+| **Database** | `snet-database-nextops-<env>-ci-01` | `10.20.3.0/24` | `10.20.3.4` | Ubuntu 22.04 LTS — PostgreSQL (`:5432`) |
+| **DevOps Agent** | `snet-agent-nextops-<env>-ci-01` | `10.20.4.0/24` | `10.20.4.4` | Ubuntu 22.04 LTS — Self-Hosted Azure DevOps Agent |
 
 ---
 
@@ -132,7 +132,7 @@ sequenceDiagram
     DB-->>BE: Connection Established
 ```
 
-- **Environment Isolation**: Separate Key Vaults per environment (`kv-axion-dev-ci-01`, `kv-axion-sbx-ci-01`, `kv-axion-prod-ci-01`).
+- **Environment Isolation**: Separate Key Vaults per environment (`kv-nextops-dev-ci-01`, `kv-nextops-sbx-ci-01`, `kv-nextops-prod-ci-01`).
 - **Production Safeguards**: `soft_delete_retention_days = 90` and `purge_protection_enabled = true` on `prod`.
 - **RBAC Assignments**:
   - `Key Vault Administrator` → Terraform deployer / CI/CD Service Principal
@@ -210,7 +210,7 @@ flowchart LR
 1. **SSH Public Key**: Replace the placeholder `admin_ssh_public_key` in `environment/<env>/terraform.tfvars` with your real public key (e.g., `~/.ssh/id_ed25519.pub` generated via `ssh-keygen -t ed25519`), or inject `TF_VAR_admin_ssh_public_key` in Azure DevOps.
 2. **Globally Unique Key Vault Name**: Ensure `key_vaults.kv1.name` is globally unique across Azure (3–24 chars).
 3. **Remote Backend & RBAC**: Ensure the Terraform state storage account (`testrg` / `spiderman12` / `terrastate-log`) exists and your Azure identity/Service Connection has **Owner** or **Contributor + User Access Administrator** (required for `azurerm_role_assignment`).
-4. **First-Time Bootstrap Note**: For initial infrastructure provisioning (before the self-hosted agent VM exists), run the initial apply from a Microsoft-hosted agent (`ubuntu-latest`) or authenticated CLI, then switch to the private `axion-agents` pool.
+4. **First-Time Bootstrap Note**: For initial infrastructure provisioning (before the self-hosted agent VM exists), run the initial apply from a Microsoft-hosted agent (`ubuntu-latest`) or authenticated CLI, then switch to the private `nextops-agents` pool.
 
 ### Local CLI Execution
 ```powershell

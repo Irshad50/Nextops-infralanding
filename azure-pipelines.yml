@@ -1,5 +1,5 @@
 pool:
-  name: 'axion-agents' # Replace with your self-hosted agent pool name (e.g. vistara-agents / axion-agents)
+  name: 'nextops-agents' # Replace with your self-hosted agent pool name (e.g. vistara-agents / nextops-agents)
 
 trigger:
   - main
@@ -16,7 +16,7 @@ parameters:
       - prod
 
 variables:
-  serviceConnection: 'axion-azure-sc' # Replace with your Azure Resource Manager Service Connection name
+  serviceConnection: 'nextops-azure-sc' # Replace with your Azure Resource Manager Service Connection name
   backendResourceGroup: 'testrg'
   backendStorageAccount: 'spiderman12'
   backendContainer: 'terrastate-log'

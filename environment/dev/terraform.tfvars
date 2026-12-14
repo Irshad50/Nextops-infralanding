@@ -1,13 +1,13 @@
 # Replace with your actual SSH public key (e.g. contents of ~/.ssh/id_ed25519.pub) or pass via TF_VAR_admin_ssh_public_key
-admin_ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithYourActualPublicKey axion-dev-admin"
+admin_ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithYourActualPublicKey nextops-dev-admin"
 
 rgs = {
   rg1 = {
-    rg_name     = "rg-axion-dev-ci-01"
+    rg_name     = "rg-nextops-dev-ci-01"
     rg_location = "Central India"
     tags = {
       environment = "dev"
-      application = "axion"
+      application = "nextops"
       managed_by  = "terraform"
     }
   }
@@ -15,13 +15,13 @@ rgs = {
 
 vnets = {
   vnet1 = {
-    vnet_name           = "vnet-axion-dev-ci-01"
+    vnet_name           = "vnet-nextops-dev-ci-01"
     location            = "Central India"
-    resource_group_name = "rg-axion-dev-ci-01"
+    resource_group_name = "rg-nextops-dev-ci-01"
     address_space       = ["10.20.0.0/16"]
     tags = {
       environment = "dev"
-      application = "axion"
+      application = "nextops"
     }
   }
 }
@@ -29,33 +29,33 @@ vnets = {
 subnets = {
   bastion = {
     subnet_name          = "AzureBastionSubnet"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     address_prefixes     = ["10.20.0.0/26"]
   }
   frontend = {
-    subnet_name          = "snet-frontend-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    subnet_name          = "snet-frontend-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     address_prefixes     = ["10.20.1.0/24"]
   }
   backend = {
-    subnet_name          = "snet-backend-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    subnet_name          = "snet-backend-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     address_prefixes     = ["10.20.2.0/24"]
     service_endpoints    = ["Microsoft.KeyVault"]
   }
   database = {
-    subnet_name          = "snet-database-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    subnet_name          = "snet-database-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     address_prefixes     = ["10.20.3.0/24"]
   }
   agent = {
-    subnet_name          = "snet-agent-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    subnet_name          = "snet-agent-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     address_prefixes     = ["10.20.4.0/24"]
     service_endpoints    = ["Microsoft.KeyVault"]
   }
@@ -63,11 +63,11 @@ subnets = {
 
 nsgs = {
   frontend = {
-    nsg_name             = "nsg-frontend-axion-dev-ci-01"
+    nsg_name             = "nsg-frontend-nextops-dev-ci-01"
     location             = "Central India"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    subnet_name          = "snet-frontend-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    subnet_name          = "snet-frontend-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     security_rules = [
       {
         name                       = "Deny-Unnecessary-From-Backend"
@@ -133,11 +133,11 @@ nsgs = {
   }
 
   backend = {
-    nsg_name             = "nsg-backend-axion-dev-ci-01"
+    nsg_name             = "nsg-backend-nextops-dev-ci-01"
     location             = "Central India"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    subnet_name          = "snet-backend-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    subnet_name          = "snet-backend-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     security_rules = [
       {
         name                       = "Allow-API-3000-From-Frontend"
@@ -183,11 +183,11 @@ nsgs = {
   }
 
   database = {
-    nsg_name             = "nsg-database-axion-dev-ci-01"
+    nsg_name             = "nsg-database-nextops-dev-ci-01"
     location             = "Central India"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    subnet_name          = "snet-database-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    subnet_name          = "snet-database-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     security_rules = [
       {
         name                       = "Allow-PostgreSQL-From-Backend"
@@ -243,11 +243,11 @@ nsgs = {
   }
 
   agent = {
-    nsg_name             = "nsg-agent-axion-dev-ci-01"
+    nsg_name             = "nsg-agent-nextops-dev-ci-01"
     location             = "Central India"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    subnet_name          = "snet-agent-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    subnet_name          = "snet-agent-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     security_rules = [
       {
         name                       = "Allow-SSH-From-Bastion"
@@ -285,14 +285,14 @@ nsgs = {
 
 virtual_machines = {
   frontend = {
-    vm_name              = "frontend-vm-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
+    vm_name              = "frontend-vm-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
     location             = "Central India"
     vm_size              = "Standard_B2s"
     admin_username       = "adminuser"
-    subnet_name          = "snet-frontend-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
-    nic_name             = "nic-frontend-vm-axion-dev-ci-01"
+    subnet_name          = "snet-frontend-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
+    nic_name             = "nic-frontend-vm-nextops-dev-ci-01"
     private_ip_address   = "10.20.1.4"
     tags = {
       environment = "dev"
@@ -300,14 +300,14 @@ virtual_machines = {
     }
   }
   backend = {
-    vm_name              = "backend-vm-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
+    vm_name              = "backend-vm-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
     location             = "Central India"
     vm_size              = "Standard_B2s"
     admin_username       = "adminuser"
-    subnet_name          = "snet-backend-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
-    nic_name             = "nic-backend-vm-axion-dev-ci-01"
+    subnet_name          = "snet-backend-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
+    nic_name             = "nic-backend-vm-nextops-dev-ci-01"
     private_ip_address   = "10.20.2.4"
     tags = {
       environment = "dev"
@@ -315,14 +315,14 @@ virtual_machines = {
     }
   }
   database = {
-    vm_name              = "database-vm-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
+    vm_name              = "database-vm-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
     location             = "Central India"
     vm_size              = "Standard_B2s"
     admin_username       = "adminuser"
-    subnet_name          = "snet-database-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
-    nic_name             = "nic-database-vm-axion-dev-ci-01"
+    subnet_name          = "snet-database-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
+    nic_name             = "nic-database-vm-nextops-dev-ci-01"
     private_ip_address   = "10.20.3.4"
     tags = {
       environment = "dev"
@@ -330,14 +330,14 @@ virtual_machines = {
     }
   }
   agent = {
-    vm_name              = "agent-vm-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
+    vm_name              = "agent-vm-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
     location             = "Central India"
     vm_size              = "Standard_B2s"
     admin_username       = "adminuser"
-    subnet_name          = "snet-agent-axion-dev-ci-01"
-    virtual_network_name = "vnet-axion-dev-ci-01"
-    nic_name             = "nic-agent-vm-axion-dev-ci-01"
+    subnet_name          = "snet-agent-nextops-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
+    nic_name             = "nic-agent-vm-nextops-dev-ci-01"
     private_ip_address   = "10.20.4.4"
     tags = {
       environment = "dev"
@@ -348,11 +348,11 @@ virtual_machines = {
 
 bastion_hosts = {
   bastion1 = {
-    name                 = "bas-axion-dev-ci-01"
+    name                 = "bas-nextops-dev-ci-01"
     location             = "Central India"
-    resource_group_name  = "rg-axion-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
     subnet_name          = "AzureBastionSubnet"
-    virtual_network_name = "vnet-axion-dev-ci-01"
+    virtual_network_name = "vnet-nextops-dev-ci-01"
     sku                  = "Premium"
     tunneling_enabled    = true
     tags = {
@@ -364,12 +364,12 @@ bastion_hosts = {
 
 key_vaults = {
   kv1 = {
-    name                       = "kv-axion-dev-ci-01" # Globally unique (3-24 chars)
+    name                       = "kv-nextops-dev-ci-01" # Globally unique (3-24 chars)
     location                   = "Central India"
-    resource_group_name        = "rg-axion-dev-ci-01"
-    virtual_network_name       = "vnet-axion-dev-ci-01"
-    backend_subnet_name        = "snet-backend-axion-dev-ci-01"
-    agent_subnet_name          = "snet-agent-axion-dev-ci-01"
+    resource_group_name        = "rg-nextops-dev-ci-01"
+    virtual_network_name       = "vnet-nextops-dev-ci-01"
+    backend_subnet_name        = "snet-backend-nextops-dev-ci-01"
+    agent_subnet_name          = "snet-agent-nextops-dev-ci-01"
     sku_name                   = "standard"
     rbac_authorization_enabled = true
     soft_delete_retention_days = 7
@@ -378,35 +378,35 @@ key_vaults = {
     bypass                     = "AzureServices"
     tags = {
       environment = "dev"
-      application = "axion"
+      application = "nextops"
     }
   }
 }
 
 log_analytics_workspaces = {
   law1 = {
-    name                = "log-axion-dev-ci-01"
+    name                = "log-nextops-dev-ci-01"
     location            = "Central India"
-    resource_group_name = "rg-axion-dev-ci-01"
+    resource_group_name = "rg-nextops-dev-ci-01"
     retention_in_days   = 30
     tags = {
       environment = "dev"
-      application = "axion"
+      application = "nextops"
     }
   }
 }
 
 role_assignments = {
   backend_kv_secrets_user = {
-    key_vault_name       = "kv-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    vm_name              = "backend-vm-axion-dev-ci-01"
+    key_vault_name       = "kv-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    vm_name              = "backend-vm-nextops-dev-ci-01"
     role_definition_name = "Key Vault Secrets User"
   }
   agent_kv_secrets_user = {
-    key_vault_name       = "kv-axion-dev-ci-01"
-    resource_group_name  = "rg-axion-dev-ci-01"
-    vm_name              = "agent-vm-axion-dev-ci-01"
+    key_vault_name       = "kv-nextops-dev-ci-01"
+    resource_group_name  = "rg-nextops-dev-ci-01"
+    vm_name              = "agent-vm-nextops-dev-ci-01"
     role_definition_name = "Key Vault Secrets User"
   }
 }
